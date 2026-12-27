@@ -56,6 +56,9 @@ function edit(){
  $('imported').textContent='' 
  results.hidden=true
  rows=visible=[]
+ groups={}
+ $('rows').replaceChildren()
+ $('search').value=''
  $('warning').textContent=''
  lineCount=input.value.split("\n").length
  const n=input.value.split('\n').filter(v=>v.trim()).length
@@ -76,7 +79,7 @@ function render(){
  $('rows').replaceChildren()
  $('notice').textContent=visible.length+' of '+rows.length+' rows · Format only. Registration is unverified.'
  $('download').disabled=!visible.length
- if(!visible.length) add($('rows'),'p','No matches. Try another search or select All.')
+ if(!visible.length) add($('rows'),'p','No matches. Clear the search or change the filter.')
  const start=page*pageSize
  visible.slice(start,start+pageSize).forEach(r=>{
    const article=add($('rows'),'article')
@@ -109,7 +112,7 @@ $('prev').onclick=()=>{page--;show()}
 $('next').onclick=()=>{page++;show()}
 function applyFilters(){
  const q=$('search').value.trim().toLowerCase()
- visible=groups[filter].filter(r=>!q || [r.id,r.entity,r.listing,r.state,r.year,r.type,...r.errors].join(' ').toLowerCase().includes(q))
+ visible=groups[filter].filter(r=>matchesRow(r,q))
  page=0
  for(const b of $('filters').children) b.setAttribute('aria-pressed',b.dataset.filter===filter)
  render()
@@ -159,9 +162,12 @@ $('replacement').oninput=previewEdit
 $('cancel').onclick=()=>$('fix').close()
 $('change').onsubmit=e=>{
  e.preventDefault()
+ if(!$('replacement').value.trim()) return
  const lines=input.value.split('\n')
  lines[editing-1]=$('replacement').value.trim()
  input.value=lines.join('\n')
+ $('imported').textContent=''
+ syncLines()
  $('fix').close()
  filter='All'
  $('search').value=''

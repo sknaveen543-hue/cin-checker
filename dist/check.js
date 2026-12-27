@@ -21,12 +21,12 @@ function check(input, line=1) {
  const errors = []
  const row = {line,id,errors,entity:'Unknown',listing:'—',state:'—',year:'—',type:'—'}
  if (!id) errors.push('Enter a CIN or LLPIN.')
- else if (!/^[LU]\d{5}/.test(id) && id.length <= 12 && (/^[A-Z]{3}/.test(id) || id.includes('-') || id.length===8)) {
+ else if (!/^[LU]\d{5}/.test(id) && id.length <= 12 && (/^[A-Z]{3}([0-9]|[^A-Z])/.test(id) || id.includes('-') || id.length===8 && /\d{4}$/.test(id))) {
    row.entity='LLP'
    if (id.length!==8) errors.push('LLPIN needs 8 characters, received '+id.length+'.')
-   if (!/^[A-Z]{3}/.test(id)) errors.push('Start with three letters A–Z.')
+   if (!/^[A-Z]{3}/.test(id) || (id.includes('-') && id.indexOf('-')!==3)) errors.push('Start with three letters A–Z.')
    if (id[3]!=='-') errors.push('Use a hyphen (-) at position 4.')
-   if (!/^\d{4}$/.test(id.slice(id[3]==='-'?4:3)) && !/^\d{4}$/.test(id.slice(4))) errors.push('End with four digits.')
+   if (!/^\d{4}$/.test(id.includes('-')?id.slice(id.indexOf('-')+1):id.slice(id.length===7?3:4))) errors.push('End with four digits.')
    if (!errors.length) Object.assign(row,{listing:'Not applicable',state:'Not encoded',year:'Not encoded',type:'Limited liability partnership'})
  } else if (id.length!==21) {
    if (/^[LU]\d/.test(id)) row.entity='Company'
@@ -58,4 +58,11 @@ function parseList(value) {
  }
  return rows
 }
-if (typeof module !== 'undefined') module.exports={check,parseList,currentYear}
+function matchesRow(r,q){
+ if(!q) return true
+ if(q==='listed'||q==='unlisted') return r.listing.toLowerCase()===q
+ if(q==='valid'||q==='invalid') return (r.errors.length?'invalid':'valid')===q
+ if(q==='llp'||q==='company') return r.entity.toLowerCase()===q
+ return [r.id,r.entity,r.listing,r.state,r.year,r.type,...r.errors].join(' ').toLowerCase().includes(q)
+}
+if (typeof module !== 'undefined') module.exports={matchesRow,check,parseList,currentYear}

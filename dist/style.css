@@ -170,3 +170,10 @@ textarea::placeholder{font-family:Consolas,monospace;color:#758697;opacity:1}
  nav button{padding:8px}
  #guide i{display:none}
 }
+@media(max-width:360px){
+ .panel,.breakdown,#results{padding:11px}
+ .editor textarea{letter-spacing:-.4px;padding-inline:5px}
+ .options{gap:6px}
+ #upload{padding-inline:8px}
+ #filters button{white-space:normal;overflow-wrap:anywhere}
+}

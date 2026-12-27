@@ -7,15 +7,18 @@ function previewColumn(){
  values=sheet.slice(Number($('skip').checked)).map(r=>cellText(r[index])).filter(Boolean)
  $('preview').replaceChildren()
  values.slice(0,4).forEach(v=>add($('preview'),'code',v.slice(0,64)))
+ const tooMany=values.length>100000
  const multiline=values.some(v=>/[\r\n]/.test(v))
- $('amount').textContent=multiline?'Use one identifier per cell. Remove embedded line breaks.':
+ $('amount').textContent=tooMany?'Use at most 100,000 identifiers per file.':multiline?'Use one identifier per cell. Remove embedded line breaks.':
    values.length+' non-empty cells. '+(input.value.trim()?'These will be added below your current list.':'')
- $('confirmImport').disabled=multiline||!values.length
+ $('confirmImport').disabled=tooMany||multiline||!values.length
 }
 async function loadFile(file){
  if(!file||busy) return
  const ext=file.name.split('.').pop().toLowerCase()
  const warn=msg=>{$('warning').textContent=msg}
+ warn('')
+ $('imported').textContent=''
  if(!['csv','txt','tsv','xlsx'].includes(ext)) return warn('Choose an .xlsx, .csv, .tsv or .txt file. Save older Excel files as .xlsx first.')
  if(file.size>2*1024*1024) return warn('File exceeds 2 MB. Split it into smaller files.')
  busy=true
@@ -58,13 +61,13 @@ $('upload').onclick=()=>$('file').click()
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''}
 $('column').onchange=$('skip').onchange=previewColumn
 $('cancelImport').onclick=()=>$('importDialog').close()
-$('importDialog').onclose=()=>{sheet=[];values=[];$('preview').replaceChildren();$('column').replaceChildren();$('sourceInfo').textContent=''}
+$('importDialog').onclose=()=>{if(busy||$('importDialog').open) return;sheet=[];values=[];$('preview').replaceChildren();$('column').replaceChildren();$('sourceInfo').textContent=''}
 $('importForm').onsubmit=e=>{
  e.preventDefault()
  if($('confirmImport').disabled) return
- input.value=(input.value.trim()?input.value.trimEnd()+'\n':'')+values.join('\n')
+ input.value=(input.value.trim()?input.value.replace(/\n+$/,'')+'\n':'')+values.join('\n')
  edit()
- $('imported').textContent='Added '+values.length+' identifiers. Review the list and select Check identifiers.'
+ $('imported').textContent='Added '+values.length+(values.length===1?' identifier':' identifiers')+'. Review the list and select Check identifiers.'
  $('importDialog').close()
  $('run').focus()
 }
