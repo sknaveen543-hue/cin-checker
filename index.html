@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CIN &amp; LLPIN Checker</title><link rel="stylesheet" href="style.css?v=4"></head>
+<body>
+<div class="sky"><canvas aria-hidden="true" id="wave"></canvas><header><nav><strong><svg width="34" height="36" viewBox="0 0 34 36" fill="none" aria-hidden="true"><path d="M3 5Q3 1 7 1H30L24 8H10V34L3 30Z" fill="#334be3"/><path d="M13 11H23L17 18H13Z" fill="#7283fb"/><path d="M13 21L17 25L31 10V19L17 33L13 29Z" fill="#334be3"/></svg>FileSure</strong><button id="theme" title="Switch to dark mode" aria-label="Switch to dark mode"><i data-icon="moon"></i></button><button id="guide"><i data-icon="book"></i>Format guide</button></nav></header><div class="hero"><h1>CIN &amp; LLPIN Checker</h1><p>Validate and decode Indian company and LLP identifiers in bulk.</p></div></div>
+<main>
+<section class="panel">
+<div class="bar"><label for="ids">Enter identifiers</label><div class="options"><button id="upload"><i data-icon="upload"></i>Import file</button><input type="file" hidden id="file" accept=".csv,.xlsx,.txt,.tsv"><button id="sample"><i data-icon="sample"></i>Try sample</button></div></div>
+<p id="hint">Paste one per line or drop an Excel, CSV or text file here.</p>
+<div id="imported" role="status"></div>
+<div class="editor"><div id="numbers" aria-hidden="true">1</div><textarea id="ids" aria-label="Enter identifiers" wrap="off" spellcheck="false" autocapitalize="characters" placeholder="Paste IDs here" aria-describedby="hint"></textarea></div>
+<div class="bar actions"><span id="count">0 identifiers</span><button id="clear" hidden>Clear</button><button class="primary" id="run"><i data-icon="check"></i>Check identifiers</button></div>
+<div id="warning" role="alert"></div>
+</section>
+<p class="privacy"><i data-icon="lock"></i>Checked in your browser. No data is uploaded.</p>
+<section id="results" hidden tabindex="-1">
+<div class="bar"><h2>Results</h2><button id="download"><i data-icon="download"></i>Export CSV</button></div>
+<div class="toolbar"><div id="filters"></div><input id="search" type="search" placeholder="Search results" aria-label="Search results by identifier, type, year, state or error"></div>
+<p id="notice" role="status"></p><div id="rows"></div>
+<div class="bar" id="pager"><button id="prev">Previous</button><span id="range"></span><button id="next">Next</button></div>
+</section>
+<section class="breakdown">
+<div class="bar"><h2 id="partTitle">How to read a CIN</h2><div class="switch"><button id="cin" aria-pressed="true">CIN</button><button id="llp" aria-pressed="false">LLPIN</button></div></div>
+<div id="parts"></div>
+</section>
+<footer>Independent FileSure internship project. Format checks only. Confirm registration and current details with the Ministry of Corporate Affairs.</footer>
+</main>
+<dialog id="importDialog">
+<form id="importForm">
+<h2>Import identifiers</h2><p id="sourceInfo"></p>
+<label for="column">Identifier column</label>
+<select id="column"></select>
+<label class="skip"><input type="checkbox" id="skip"> First row contains headings</label>
+<div id="preview"></div>
+<p id="amount"></p>
+<div class="bar"><button id="cancelImport" type="button">Cancel</button><button class="primary" id="confirmImport">Import</button></div>
+</form></dialog>
+<dialog id="fix">
+<form id="change">
+<h2 id="editTitle">Edit identifier</h2>
+<label for="replacement">Identifier</label>
+<input id="replacement" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+<p id="feedback" aria-live="polite"></p>
+<div class="bar"><button type="button" id="cancel">Cancel</button><button class="primary" id="save">Save &amp; recheck</button></div>
+</form></dialog>
+<dialog id="help"><div class="bar"><h2>Format guide</h2><button id="close">Close</button></div>
+<h3>Company · CIN</h3><p>21 characters. L means listed and U means unlisted. The next five digits identify the industry, followed by a two-letter state code, four-digit incorporation year, three-letter company type and six-digit registration number.</p>
+<details><summary>Company types</summary><div id="types"></div></details><details><summary>State and territory codes</summary><div id="states"></div></details>
+<h3>Partnership · LLPIN</h3><p>Three letters, a hyphen and four digits, like AAA-1234. State and year are not encoded. Company listing status does not apply.</p>
+<h3>What counts as valid?</h3><p>We check the pattern, supported codes and a plausible year (1850 through the current year). We ignore blank lines and surrounding spaces, accept lowercase and keep duplicates. We cannot confirm assignment, industry classification or current legal status.</p></dialog>
+<script src="check.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="vendor/papa.js"></script><script src="vendor/excel.js"></script>
+<script src="import.js?v=4"></script></body></html>

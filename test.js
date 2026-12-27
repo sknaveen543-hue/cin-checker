@@ -27,3 +27,16 @@ test('repeat references the first original line',()=>{
 test('extra space gets an actionable error',()=>assert.match(check('AAA- 1234').errors[0],/internal spaces/))
 test('truncated CIN explains how much is missing',()=>assert.match(check('U12345TN').errors[0],/13 missing/))
 test('supported Uttarakhand code',()=>assert.equal(check('U40101UR2001SGC025866').state,'Uttarakhand'))
+const {matchesRow}=require('./dist/check')
+test('listed does not match unlisted, including errors mentioning listed',()=>{
+ const list=parseList('L17110MH1973PLC019786\nU62011TN2023PTC123456\nX62011TN2023PTC123456')
+ for(const [q,lines] of Object.entries({listed:[1],unlisted:[2],valid:[1,2],invalid:[3],maharashtra:[1]}))
+  assert.deepEqual(list.filter(r=>matchesRow(r,q)).map(r=>r.line),lines)
+})
+test('free text is not identified as an LLP',()=>assert.equal(check('INVALID').entity,'Unknown'))
+test('misplaced hyphen reports malformed prefix',()=>assert.match(check('ABCD-1234').errors.join(' '),/three letters/))
+test('all single-character position errors rejected',()=>{
+ for(const id of ['L17110MH1973PLC019786','AAA-1234']){
+  for(let i=0;i<id.length;i++) assert.ok(check(id.slice(0,i)+'?'+id.slice(i+1)).errors.length)
+ }
+})
